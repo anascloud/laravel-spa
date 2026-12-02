@@ -75,6 +75,11 @@ final class FragmentNavigationTest extends TestCase
         ])->get('/about');
 
         $response->assertOk();
-        $response->assertHeader('Cache-Control', 'private, max-age=5');
+
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+
+        // Symfony normalises the directive order, so assert on both directives.
+        $this->assertStringContainsString('max-age=5', $cacheControl);
+        $this->assertStringContainsString('private', $cacheControl);
     }
 }

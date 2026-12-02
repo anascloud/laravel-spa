@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace LaravelSpa\Core\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
+use LaravelSpa\Core\Http\Middleware\SpaMiddleware;
 use LaravelSpa\Core\Spa;
 use Throwable;
 
@@ -15,15 +17,19 @@ final class DoctorCommand extends Command
 
     protected $description = 'Check that the SPA runtime, routes and middleware are wired correctly.';
 
-    public function handle(Spa $spa): int
+    public function handle(Spa $spa, Router $router): int
     {
         $this->components->info('Laravel SPA health check');
 
+        $class = (string) config('spa.middleware.class', SpaMiddleware::class);
+        $groups = method_exists($router, 'getMiddlewareGroups') ? $router->getMiddlewareGroups() : [];
+        $registered = in_array($class, (array) ($groups['web'] ?? []), true);
+
         $checks = [
             ['Package enabled', $spa->isEnabled(), 'Set SPA_ENABLED=true in .env'],
-            ['Runtime asset readable', is_readable($spa->runtimePath()), 'Reinstall with composer require laravel-spa/core'],
+            ['Middleware in the web group', $registered, 'Without it nothing is injected. Add to bootstrap/app.php: $middleware->web(append: [\''.$class.'::class\']);'],
+            ['Runtime asset readable', is_readable($spa->runtimePath()), 'Reinstall with composer require anascloud/laravel-spa'],
             ['Runtime route registered', $this->hasRoute('spa.runtime'), 'Clear the route cache: php artisan route:clear'],
-            ['Health route registered', $this->hasRoute('spa.health'), 'Clear the route cache: php artisan route:clear'],
             ['Root selector', $spa->rootSelector() !== null, 'Optional. Defaults to <body>, use [data-spa-root] for a persistent shell.'],
             ['View transitions', (bool) $spa->option('view_transitions', true), 'Optional. Disable to skip the native View Transitions API.'],
             ['Prefetching', (bool) $spa->option('prefetch.enabled', true), 'Optional. Hovering a link warms the fragment.'],

@@ -46,7 +46,7 @@ HTML;
 
     public function test_it_extracts_the_body_by_default(): void
     {
-        $fragment = (new FragmentExtractor())->extract($this->html());
+        $fragment = (new FragmentExtractor)->extract($this->html());
 
         $this->assertStringContainsString('Outside the shell', $fragment->html);
         $this->assertStringContainsString('<h1>Dashboard</h1>', $fragment->html);
@@ -66,7 +66,7 @@ HTML;
 
     public function test_empty_markup_falls_back_to_a_page_reload(): void
     {
-        $fragment = (new FragmentExtractor())->extract('');
+        $fragment = (new FragmentExtractor)->extract('');
 
         $this->assertTrue($fragment->fallback);
         $this->assertTrue($fragment->toArray('/dashboard')['fallback']);

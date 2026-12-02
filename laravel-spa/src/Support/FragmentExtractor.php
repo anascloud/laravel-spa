@@ -20,8 +20,7 @@ final class FragmentExtractor
 {
     public function __construct(
         private readonly ?string $rootSelector = null,
-    ) {
-    }
+    ) {}
 
     public function extract(string $html): Fragment
     {

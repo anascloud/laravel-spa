@@ -20,6 +20,5 @@ final class FragmentRendered
         public readonly int $status,
         public readonly float $durationMs,
         public readonly array $payload = [],
-    ) {
-    }
+    ) {}
 }

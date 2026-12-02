@@ -40,6 +40,26 @@ jobs:
       - name: Run tests
         run: vendor/bin/phpunit
 
+  integrity:
+    runs-on: ubuntu-latest
+    name: Package integrity
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: dom, mbstring, json
+          coverage: none
+
+      - name: Lint and verify (no composer install needed)
+        run: php scripts/bootstrap.php --verify --yes
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
   style:
     runs-on: ubuntu-latest
 

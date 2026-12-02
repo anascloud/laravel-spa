@@ -11,9 +11,12 @@ The package directory in this repository is a complete, publishable package:
 
 ```
 laravel-spa/
-├── .github/workflows/tests.yml
+├── .github/workflows/tests.yml    tests + integrity + style jobs
 ├── config/spa.php
 ├── resources/js/spa.js
+├── scripts/bootstrap.php          rename · promote · verify · publish
+├── scripts/smoke.php              end-to-end test in a real Laravel app
+├── Makefile
 ├── src/
 │   ├── Console/{InstallCommand,DoctorCommand}.php
 │   ├── Events/FragmentRendered.php
@@ -37,20 +40,41 @@ laravel-spa/
 
 ## Publish to GitHub
 
+The fastest path is the bundled setup script — it renames, promotes the package to the
+repository root (Packagist only reads `composer.json` at the tag root), verifies every
+file, runs the toolchain and commits:
+
 ```bash
-cd laravel-spa
-git init
+php laravel-spa/scripts/bootstrap.php \
+    --vendor=anascloud --package=laravel-spa \
+    --promote --verify --install --test --git --yes
+
+git push origin main --tags
+```
+
+Prefer to do it by hand? Move the package contents to the root first, then:
+
+```bash
+git init -b main
 git add .
 git commit -m "feat: Laravel SPA 1.0.0"
-git branch -M main
-git remote add origin git@github.com:laravel-spa/core.git
+git remote add origin git@github.com:anascloud/laravel-spa.git
 git push -u origin main
+git tag 1.0.0 && git push --tags
+```
+
+Every option of the script is documented on the
+[dynamic setup](/docs/dynamic-setup) page. Before publishing, prove the package works in a
+real application:
+
+```bash
+php scripts/smoke.php
 ```
 
 ## Publish to Packagist
 
 1. Sign in at [packagist.org](https://packagist.org) with GitHub.
-2. **Submit** → repository URL `https://github.com/laravel-spa/core`.
+2. **Submit** → repository URL `https://github.com/anascloud/laravel-spa`.
 3. Enable the GitHub webhook (Packagist offers it on the package page) so every tag is
    indexed automatically.
 

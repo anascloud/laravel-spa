@@ -39,7 +39,7 @@ export default async function DocsIndexPage({
               href={site.repo}
               className="mt-3 inline-block font-mono text-[11px] text-amber hover:text-ember"
             >
-              github.com/laravel-spa/core ↗
+              github.com/anascloud/laravel-spa ↗
             </a>
           </div>
         </aside>

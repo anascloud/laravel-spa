@@ -1,26 +1,36 @@
 {
-    "name": "laravel-spa/core",
+    "name": "anascloud/laravel-spa",
     "description": "The SPA experience for Laravel. Zero-configuration SPA navigation for Blade applications - no React, no Vue, no build step.",
     "keywords": [
         "laravel",
+        "laravel-package",
         "spa",
         "blade",
         "pjax",
         "navigation",
-        "htmx-alternative",
-        "view-transitions"
+        "view-transitions",
+        "no-javascript"
     ],
-    "homepage": "https://github.com/laravel-spa/core",
+    "homepage": "https://github.com/anascloud/laravel-spa",
     "license": "MIT",
     "type": "library",
     "authors": [
         {
-            "name": "Laravel SPA contributors",
-            "homepage": "https://github.com/laravel-spa/core/graphs/contributors"
+            "name": "Anas",
+            "homepage": "https://github.com/anascloud",
+            "role": "Developer"
         }
     ],
+    "support": {
+        "issues": "https://github.com/anascloud/laravel-spa/issues",
+        "source": "https://github.com/anascloud/laravel-spa",
+        "docs": "https://github.com/anascloud/laravel-spa#readme"
+    },
     "require": {
         "php": "^8.1",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "ext-libxml": "*",
         "illuminate/console": "^10.0 || ^11.0 || ^12.0",
         "illuminate/contracts": "^10.0 || ^11.0 || ^12.0",
         "illuminate/http": "^10.0 || ^11.0 || ^12.0",
@@ -55,10 +65,18 @@
         }
     },
     "scripts": {
+        "bootstrap": "php scripts/bootstrap.php",
+        "verify": "php scripts/bootstrap.php --verify --yes",
+        "smoke": "php scripts/smoke.php",
         "test": "vendor/bin/phpunit",
         "analyse": "vendor/bin/phpstan analyse",
         "format": "vendor/bin/pint",
-        "format:test": "vendor/bin/pint --test"
+        "format:test": "vendor/bin/pint --test",
+        "checks": [
+            "@format:test",
+            "@analyse",
+            "@test"
+        ]
     },
     "config": {
         "sort-packages": true,

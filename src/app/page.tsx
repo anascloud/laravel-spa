@@ -155,7 +155,7 @@ export default async function HomePage({
                   href={site.repo}
                   className="inline-flex items-center gap-1.5 px-1 py-2.5 font-mono text-[12px] text-dim transition-colors hover:text-cream"
                 >
-                  laravel-spa/core <span aria-hidden="true">↗</span>
+                  anascloud/laravel-spa <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>

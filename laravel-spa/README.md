@@ -10,44 +10,11 @@ No React. No Vue. No Angular. No Node build step. No JavaScript to write.
 You write PHP — the package handles the rest.
 
 ```bash
-composer require laravel-spa/core
+composer require anascloud/laravel-spa
 ```
 
 That is the entire installation. Package discovery registers the service provider and
 the runtime is injected before `</body>` on every HTML response.
-
-### Installing before Packagist (or from a fork)
-
-Until the package is published, install it from the repository. The monorepo root contains
-a `composer.json` that maps this directory, so a VCS install works as-is:
-
-```bash
-# 1. in your Laravel application
-composer config repositories.laravel-spa vcs https://github.com/anascloud/laravel-spa.git
-composer require laravel-spa/core:dev-main
-
-# 2. finish the setup
-php artisan spa:install
-php artisan spa:doctor
-```
-
-Local development with a symlinked checkout:
-
-```bash
-composer config repositories.laravel-spa path /absolute/path/to/laravel-spa
-composer require laravel-spa/core:@dev
-```
-
-A clean package-only branch (no docs site) can be produced with
-`./scripts/publish-package.sh`; the GitHub Actions `split` job does it automatically on
-every push to `main`. Tag `v1.0.0` and Composer resolves `^1.0` instead of `dev-main`.
-
-For a one-command setup into an existing application:
-
-```bash
-./scripts/setup.sh /path/to/my-laravel-app          # path repository
-./scripts/setup.sh /path/to/my-laravel-app vcs      # from GitHub
-```
 
 ---
 
@@ -81,7 +48,7 @@ an app-like feel.
 ## Installation
 
 ```bash
-composer require laravel-spa/core
+composer require anascloud/laravel-spa
 php artisan spa:install
 ```
 
@@ -259,6 +226,35 @@ document.addEventListener('spa:navigated', (event) => {
 Server-side, `LaravelSpa\Core\Events\FragmentRendered` is dispatched for every
 fragment with its URL, status, prefetch flag and duration.
 
+## Troubleshooting
+
+Clicking a link still reloads the page? Start with the built-in diagnosis:
+
+```bash
+php artisan spa:debug /your-page          # add --json for machine readable output
+```
+
+It verifies configuration, middleware registration, routes and the runtime asset, then
+dispatches a real request through your HTTP kernel and reports every problem it finds.
+
+The single most common cause is the middleware not being present in the `web` group — for
+example when an application replaces its middleware groups after the package has booted.
+Declare it explicitly in `bootstrap/app.php`:
+
+```php
+use LaravelSpa\Core\Http\Middleware\SpaMiddleware;
+
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->web(append: [SpaMiddleware::class]);
+})
+```
+
+In the browser, `window.LaravelSpa.explain()` prints every `<a>` on the page together with
+the exact reason it is or is not eligible. Note that `href="#"` is a hash link, not a
+navigation, and is ignored by design — use a real URL.
+
+Full checklist: [Troubleshooting](https://github.com/anascloud/laravel-spa/blob/main/docs/troubleshooting.md).
+
 ## Programmatic access
 
 ```php
@@ -307,6 +303,57 @@ composer test        # PHPUnit, Orchestra Testbench
 composer analyse     # PHPStan level 6
 composer format      # Laravel Pint
 ```
+
+## Dynamic package setup (maintainers)
+
+The repository ships two dependency-free PHP scripts. They run on a bare `php` binary —
+no `composer install` required.
+
+```bash
+# 1. Rename, promote to the repo root, lint + verify, then commit and tag
+php laravel-spa/scripts/bootstrap.php \
+    --vendor=anascloud --package=laravel-spa \
+    --promote --verify --install --test --git --yes
+
+# 2. Prove it works inside a real Laravel application
+php scripts/smoke.php
+```
+
+`bootstrap.php` performs, in order:
+
+| Step | What it does |
+| --- | --- |
+| Identity | Rewrites the package name, repository URLs and PHP namespace across every source, config, test and documentation file, then updates `composer.json` (`name`, `homepage`, `support`, `autoload`, `autoload-dev`, `extra.laravel`). |
+| Promote | Moves the documentation site into `site/` and every package entry to the repository root, so Packagist finds `composer.json` at the tag root. Uses `git mv` when a repository exists. |
+| Verify | `php -l` on every file, JSON validation, PSR-4 → file mapping for the provider and alias, runtime asset assertions, config key presence, test-suite presence and a size report. |
+| Toolchain | `composer install`, `composer test`, `composer analyse`, `composer format:test`. |
+| Publish | `git init`, `add`, `commit`, remote configuration, tagging and `git push --tags`. |
+
+Useful flags: `--dry-run` (print every action, write nothing), `--namespace=Acme\\Spa`,
+`--tag=1.0.0`, `--push`, `--site-dir=docs-site`, `--help`.
+
+`smoke.php` creates a throwaway `laravel/laravel` app, installs the package through a
+Composer **path** repository, adds routes and a Blade layout, boots the HTTP kernel and
+asserts the full contract: injected runtime, JSON fragment with root-only HTML, title,
+meta, assets, redirects, `/_spa/runtime.js`, `/_spa/health`, `spa:doctor` and `spa:install`.
+
+```bash
+php scripts/smoke.php --laravel=11.*      # pin the framework version
+php scripts/smoke.php --keep              # keep the app and run php artisan serve
+```
+
+A `Makefile` wraps the common flows: `make setup`, `make promote`, `make verify`,
+`make checks`, `make smoke`, `make release`.
+
+### Publish on Packagist
+
+```bash
+git push origin main --tags
+```
+
+1. Open <https://packagist.org/packages/submit>.
+2. Paste `https://github.com/anascloud/laravel-spa`.
+3. Enable the GitHub webhook shown on the package page so later tags index automatically.
 
 ## Publishing & support
 

@@ -47,6 +47,7 @@ abstract class TestCase extends Orchestra
             $router->get('/about', fn () => view('page', ['title' => 'About']))->name('about');
             $router->get('/go', fn () => redirect('/about'))->name('go');
             $router->get('/stream', fn () => response()->json(['hello' => 'world']))->name('stream');
+            $router->get('/json', fn () => response()->json(['hello' => 'world']))->name('json');
             $router->get('/preserve', function () {
                 Spa::preserveScroll();
 

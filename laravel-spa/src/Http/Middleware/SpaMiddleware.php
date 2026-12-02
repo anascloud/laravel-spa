@@ -17,9 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SpaMiddleware
 {
-    public function __construct(private readonly Spa $spa)
-    {
-    }
+    public function __construct(private readonly Spa $spa) {}
 
     public function handle(Request $request, Closure $next): Response
     {

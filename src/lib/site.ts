@@ -3,9 +3,9 @@ export const site = {
   tagline: "The SPA experience for Laravel.",
   description:
     "Laravel SPA is a zero-configuration SPA navigation engine for Laravel. App-like navigation with no React, no Vue, no build step and no JavaScript to write.",
-  repo: "https://github.com/laravel-spa/core",
-  packagist: "https://packagist.org/packages/laravel-spa/core",
-  command: "composer require laravel-spa/core",
+  repo: "https://github.com/anascloud/laravel-spa",
+  packagist: "https://packagist.org/packages/anascloud/laravel-spa",
+  command: "composer require anascloud/laravel-spa",
   version: "1.0.0",
 } as const;
 

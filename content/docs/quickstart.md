@@ -11,7 +11,7 @@ badge: 5 min
 ## 1. Install
 
 ```bash
-composer require laravel-spa/core
+composer require anascloud/laravel-spa
 ```
 
 Nothing else is required. If you already have the package, confirm the wiring:

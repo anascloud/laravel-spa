@@ -144,5 +144,5 @@ SPA_CACHE=false
 ## Full default file
 
 The canonical reference is
-[`config/spa.php`](https://github.com/laravel-spa/core/blob/main/config/spa.php) in the
+[`config/spa.php`](https://github.com/anascloud/laravel-spa/blob/main/config/spa.php) in the
 repository. Every option is documented inline.

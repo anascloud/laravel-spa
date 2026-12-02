@@ -14,7 +14,7 @@ Thanks for considering a contribution to Laravel SPA.
 ## Local setup
 
 ```bash
-git clone https://github.com/laravel-spa/core.git
+git clone https://github.com/anascloud/laravel-spa.git
 cd core
 composer install
 ```

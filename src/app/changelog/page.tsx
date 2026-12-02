@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Changelog",
   description:
-    "Release notes for laravel-spa/core: features, fixes and compatibility for every version.",
+    "Release notes for anascloud/laravel-spa: features, fixes and compatibility for every version.",
 };
 
 export default async function ChangelogPage() {

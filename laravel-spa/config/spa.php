@@ -21,6 +21,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Debug mode
+    |--------------------------------------------------------------------------
+    |
+    | When enabled the browser runtime logs every navigation decision to the
+    | console and explains why a link was ignored or why a full page load was
+    | used. Also switchable at runtime with localStorage "spa_debug" = "1".
+    |
+    */
+
+    'debug' => env('SPA_DEBUG', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Root element
     |--------------------------------------------------------------------------
     |

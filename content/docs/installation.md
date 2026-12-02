@@ -20,12 +20,8 @@ and injects its runtime into every HTML response through a single middleware.
 ## Install the package
 
 ```bash
-composer require laravel-spa/core
+composer require anascloud/laravel-spa
 ```
-
-Installing from your own repository before Packagist (VCS or path repository, tags and the
-clean `package` branch) is covered in
-[Install from your GitHub repo](/docs/install-from-github).
 
 That is the whole installation. Package discovery registers
 `LaravelSpa\Core\SpaServiceProvider`, which:
@@ -66,7 +62,7 @@ The document counter in DevTools should stay at `1` while you navigate.
 ## Updating
 
 ```bash
-composer update laravel-spa/core
+composer update anascloud/laravel-spa
 ```
 
 The runtime URL contains a content hash, so browsers pick up a new runtime immediately
@@ -75,8 +71,24 @@ while still caching the file aggressively in between releases.
 ## Uninstalling
 
 ```bash
-composer remove laravel-spa/core
+composer remove anascloud/laravel-spa
 ```
 
 Laravel falls back to regular page loads the moment the service provider is gone. Delete
 `config/spa.php` if you published it.
+
+## Maintaining a fork
+
+Cloned or extracted the repository instead of installing it from Packagist? The bundled
+setup script renames the package and namespace, promotes it to the repository root, lints
+and verifies every file, runs the toolchain and handles git tagging:
+
+```bash
+php laravel-spa/scripts/bootstrap.php \
+    --vendor=anascloud --package=laravel-spa \
+    --promote --verify --install --test --git --yes
+```
+
+It needs nothing but a PHP 8.1+ binary. See
+[dynamic package setup](/docs/dynamic-setup) for every option, and `php scripts/smoke.php`
+to verify the result inside a real Laravel application.

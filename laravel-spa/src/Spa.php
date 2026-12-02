@@ -6,12 +6,12 @@ namespace LaravelSpa\Core;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use LaravelSpa\Core\Events\FragmentRendered;
 use LaravelSpa\Core\Support\FragmentExtractor;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -152,6 +152,7 @@ final class Spa
         return [
             'version' => $this->version(),
             'root' => $this->rootSelector(),
+            'debug' => (bool) $this->option('debug', false),
             'headers' => [
                 'request' => (string) $this->option('headers.request', 'X-Laravel-SPA'),
                 'prefetch' => (string) $this->option('headers.prefetch', 'X-Laravel-SPA-Prefetch'),
@@ -172,8 +173,11 @@ final class Spa
     }
 
     /**
-     * The two script tags that boot the runtime. Injected automatically; also
-     * available through the @spaRuntime Blade directive.
+     * The two script tags that boot the runtime.
+     *
+     * Delivery order: package route → published public asset → inlined source.
+     * The fallbacks matter when routes are cached, because a cached route
+     * collection can replace the package routes.
      */
     public function runtimeSnippet(): string
     {
@@ -183,14 +187,64 @@ final class Spa
             JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
         );
 
-        return '<script'.$nonce.'>window.LaravelSpaConfig='.$config.';</script>'
-            .'<script'.$nonce.' src="'.e($this->runtimeUrl()).'" defer></script>';
+        $script = '<script'.$nonce.'>window.LaravelSpaConfig='.$config.';</script>';
+
+        if ($this->hasRuntimeRoute()) {
+            return $script.'<script'.$nonce.' src="'.e($this->runtimeUrl()).'" defer></script>';
+        }
+
+        $published = $this->publishedRuntimeUrl();
+
+        if ($published !== null) {
+            return $script.'<script'.$nonce.' src="'.e($published).'" defer></script>';
+        }
+
+        $source = $this->runtimeSource();
+
+        if ($source === '') {
+            return $script;
+        }
+
+        // Never let the inlined source terminate its own script element.
+        $source = str_replace(['</script', '<!--'], ['<\/script', '<\\!--'], $source);
+
+        return $script.'<script'.$nonce.'>'.$source.'</script>';
+    }
+
+    public function hasRuntimeRoute(): bool
+    {
+        try {
+            return app()->bound('router') && app('router')->has('spa.runtime');
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * URL of the runtime when it has been published to public/.
+     */
+    public function publishedRuntimeUrl(): ?string
+    {
+        try {
+            $path = public_path('vendor/laravel-spa/spa.js');
+
+            return is_file($path) ? asset('vendor/laravel-spa/spa.js').'?v='.$this->version() : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    public function runtimeSource(): string
+    {
+        $path = $this->runtimePath();
+
+        return is_file($path) ? (string) file_get_contents($path) : '';
     }
 
     /**
      * Turn a normal response into a JSON fragment response.
      */
-    public function fragment(Request $request, Response $response): JsonResponse
+    public function fragment(Request $request, SymfonyResponse $response): JsonResponse
     {
         $startedAt = microtime(true);
         $cacheKey = $this->cacheEnabled() ? $this->cacheKey($request) : null;
@@ -289,7 +343,7 @@ final class Spa
     /**
      * Inject the runtime into a full HTML page.
      */
-    public function inject(Request $request, Response $response): Response
+    public function inject(Request $request, SymfonyResponse $response): SymfonyResponse
     {
         if (! $this->isHtml($response) || $response->isRedirection()) {
             return $response;
@@ -317,7 +371,7 @@ final class Spa
         return $response;
     }
 
-    public function content(Response $response): string
+    public function content(SymfonyResponse $response): string
     {
         $content = $response->getContent();
 
@@ -349,7 +403,7 @@ final class Spa
         return implode(', ', $values);
     }
 
-    private function isHtml(Response $response): bool
+    private function isHtml(SymfonyResponse $response): bool
     {
         if ($response instanceof StreamedResponse || $response instanceof BinaryFileResponse) {
             return false;
@@ -376,7 +430,7 @@ final class Spa
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function dispatchEvent(Request $request, Response $response, array $payload, float $startedAt): void
+    private function dispatchEvent(Request $request, SymfonyResponse $response, array $payload, float $startedAt): void
     {
         try {
             Event::dispatch(new FragmentRendered(

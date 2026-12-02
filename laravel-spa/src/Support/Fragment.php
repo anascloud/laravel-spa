@@ -21,8 +21,7 @@ final class Fragment
         public readonly array $styles = [],
         public readonly array $scripts = [],
         public readonly bool $fallback = false,
-    ) {
-    }
+    ) {}
 
     public static function fallback(): self
     {
