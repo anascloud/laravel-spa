@@ -1,89 +1,20 @@
 {
-    "name": "laravel-spa/core",
-    "description": "The SPA experience for Laravel. Zero-configuration SPA navigation for Blade applications - no React, no Vue, no build step.",
-    "keywords": [
-        "laravel",
-        "spa",
-        "blade",
-        "pjax",
-        "navigation",
-        "htmx-alternative",
-        "view-transitions"
-    ],
-    "homepage": "https://github.com/anascloud/laravel-spa",
-    "license": "MIT",
+    "name": "anisur/laravel-spa-engine",
+    "description": "A framework-agnostic Single Page Application (SPA) engine for Laravel with zero configuration.",
+    "keywords": ["laravel", "spa", "blade", "ajax", "navigation", "morph"],
     "type": "library",
-    "authors": [
-        {
-            "name": "Laravel SPA contributors",
-            "homepage": "https://github.com/anascloud/laravel-spa/graphs/contributors"
-        }
-    ],
+    "license": "MIT",
     "require": {
         "php": "^8.1",
-        "illuminate/console": "^10.0 || ^11.0 || ^12.0",
-        "illuminate/contracts": "^10.0 || ^11.0 || ^12.0",
-        "illuminate/http": "^10.0 || ^11.0 || ^12.0",
-        "illuminate/routing": "^10.0 || ^11.0 || ^12.0",
-        "illuminate/support": "^10.0 || ^11.0 || ^12.0",
-        "illuminate/view": "^10.0 || ^11.0 || ^12.0"
-    },
-    "require-dev": {
-        "laravel/pint": "^1.13",
-        "orchestra/testbench": "^8.0 || ^9.0 || ^10.0",
-        "phpstan/phpstan": "^1.10",
-        "phpunit/phpunit": "^10.5 || ^11.0"
+        "illuminate/support": "^10.0|^11.0|^12.0"
     },
     "autoload": {
-        "psr-4": {
-            "LaravelSpa\\Core\\": "laravel-spa/src/"
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "LaravelSpa\\Core\\Tests\\": "laravel-spa/tests/"
-        }
+        "psr-4": { "Anisur\\LaravelSpa\\": "src/" }
     },
     "extra": {
         "laravel": {
-            "providers": [
-                "LaravelSpa\\Core\\SpaServiceProvider"
-            ],
-            "aliases": {
-                "Spa": "LaravelSpa\\Core\\Facades\\Spa"
-            }
+            "providers": ["Anisur\\LaravelSpa\\SpaServiceProvider"]
         }
     },
-    "scripts": {
-        "test": "vendor/bin/phpunit --configuration laravel-spa/phpunit.xml.dist",
-        "analyse": "vendor/bin/phpstan analyse --configuration laravel-spa/phpstan.neon.dist",
-        "format": "vendor/bin/pint laravel-spa",
-        "format:test": "vendor/bin/pint --test laravel-spa",
-        "check": [
-            "@test",
-            "@format:test"
-        ]
-    },
-    "archive": {
-        "exclude": [
-            "/src",
-            "/content",
-            "/scripts",
-            "/node_modules",
-            "/package.json",
-            "/package-lock.json",
-            "/next.config.ts",
-            "/tsconfig.json",
-            "/postcss.config.mjs",
-            "/eslint.config.mjs",
-            "/drizzle.config.json",
-            "/.env"
-        ]
-    },
-    "config": {
-        "sort-packages": true,
-        "preferred-install": "dist"
-    },
-    "minimum-stability": "stable",
-    "prefer-stable": true
+    "minimum-stability": "stable"
 }

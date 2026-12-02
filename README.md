@@ -1,90 +1,68 @@
-# Laravel SPA — the SPA experience for Laravel
+# Laravel SPA Engine
 
-This repository contains two deliverables:
-
-| Path | What it is |
-| --- | --- |
-| [`laravel-spa/`](laravel-spa) | The complete, publish-ready Composer package (`anascloud/laravel-spa`) |
-| `src/`, `content/` | The documentation and marketing site that presents the package (Next.js + PostgreSQL) |
-
-## I just extracted the archive into my repository — now what?
-
-The package lives in `laravel-spa/`, but Packagist only reads `composer.json` at the root of
-a tag. One command fixes the layout, renames everything to your vendor, verifies the code
-and commits it:
+A lightweight, framework-agnostic SPA navigation engine for Laravel. It turns a server-rendered Blade app into a
+seamless single page application, with no frontend framework, no configuration and no change to how you build pages.
 
 ```bash
-# 1. Preview what will happen (writes nothing)
-php laravel-spa/scripts/bootstrap.php \
-    --vendor=anascloud --package=laravel-spa --promote --dry-run
-
-# 2. Do it: rename + promote + verify + install + test + git commit + tag
-php laravel-spa/scripts/bootstrap.php \
-    --vendor=anascloud --package=laravel-spa \
-    --promote --verify --install --test --git --yes
-
-# 3. Publish
-git push origin main --tags
-
-# 4. Prove it works inside a real Laravel application
-php scripts/smoke.php
+composer require anisur/laravel-spa-engine
 ```
 
-Then submit `https://github.com/anascloud/laravel-spa` at
-<https://packagist.org/packages/submit> and enable the GitHub webhook. From then on:
+No publish step, no layout edits, no config.
 
-```bash
-composer require anascloud/laravel-spa
-php artisan spa:doctor
+## What happens automatically
+
+- **Links and forms** (GET/POST/PUT/PATCH/DELETE, uploads, multiple submit buttons) run through `fetch`;
+  the new `<body>` is *morphed* into the live DOM (no content selector needed). Redirects, validation errors,
+  `old()` and flash data work as usual. Back/forward and scroll restoration work.
+- **`location.href = …`, `location.assign/replace/reload()`, `form.submit()`** are intercepted too (see below).
+- **Page scripts are cleaned up**: window/document listeners, timers, `requestAnimationFrame` loops and jQuery
+  bindings created by a page's scripts are released when you leave that page. Layout scripts are untouched.
+- **Body-level nodes added by libraries** (toast containers, singletons) survive navigation.
+  Server-rendered markup is updated; JS-toggled body classes (sidebar-collapse, dark mode) are kept.
+- **No opt-outs needed**: files (`.pdf`, `.zip`, …), downloads, JSON, external/`target` links, side-effect GET links
+  (logout/delete/…), other routers (Livewire/Turbo/Inertia) and layout/asset changes are detected automatically.
+  A page whose scripts throw when swapped in falls back to a normal page load and is remembered for the tab session.
+- Hover/mousedown prefetch, 30s cache (cleared after writes), progress bar, View Transitions cross-fade.
+
+## Programmatic navigation
+
+| Browser | How it works |
+|---|---|
+| Chrome/Edge 102+, Firefox 147+, Safari 26.2+ | Navigation API: every script-initiated navigation is intercepted. Nothing to change in your code. |
+| Older browsers | Navigation calls in scripts loaded after the first SPA navigation, and inline `onclick="location=…"` attributes, are rewritten to `Spa.loc`. Already-parsed scripts of the first page and external `.js` files can't be rewritten there; call `Spa.visit(url)`. |
+
+`location.reload()` becomes an in-place SPA refresh. To force a real load: `Spa.bypass(() => location.href = url)`.
+
+## Page init code
+
+```js
+document.addEventListener('spa:load', () => { /* first load AND after every navigation */ });
 ```
+`DOMContentLoaded` and `window` `load` handlers in scripts that arrive after a navigation also fire immediately.
+Other events: `spa:before-swap`, `spa:navigated`, `spa:json`, `spa:error`.
 
-No PHP on the machine yet? The scripts need nothing but a `php` 8.1+ binary — no Composer,
-no Node, no Docker. `--verify` alone lints and validates the whole package.
+## Escape hatches (only if you hit an edge case)
 
-Full option reference: [`content/docs/dynamic-setup.md`](content/docs/dynamic-setup.md)
-(rendered at `/docs/dynamic-setup` on the site).
+| Need | Use |
+|---|---|
+| A listener/timer must outlive its page | `<script data-spa-persist>` or `Spa.persist(() => …)` |
+| Custom teardown (observers, sockets) | `Spa.onCleanup(() => socket.close())` |
+| Keep an element across pages | `data-spa-permanent` + `id` |
+| Force a body-level node to be removed | `data-spa-transient` |
+| Make one page always load normally | `<meta name="spa-visit-control" content="reload">` |
+| Skip a link/form | `data-no-spa` |
+| Turn a feature off | config: `cleanup`, `programmatic`, `self_heal`, `prefetch`, `transition`, or `SPA_ENABLED=false` |
 
-## The package
+## Known boundaries
 
-A zero-configuration SPA navigation engine for Laravel. Blade views, routes and
-controllers stay untouched; a single middleware turns rendered HTML into JSON fragments and
-a dependency-free runtime (15 kB readable, 3.8 kB gzipped) swaps them into the page.
+- Cleanup tracks listeners/timers registered synchronously by a script and, through wrapped callbacks, by code
+  those listeners/timers run. It does **not** track `window.onresize = fn` style properties, Mutation/Resize/
+  Intersection observers, WebSocket/EventSource, or code resumed from `await`/promises. Use `Spa.onCleanup` for those.
+- Libraries that lazily install a one-time global listener from inside a page script can lose it on navigation;
+  wrap that init in `Spa.persist(...)`.
+- Body-level nodes are kept unless they look like transient overlays (backdrops, tooltips, popovers, dropdowns).
+- A page that fails self-healing renders once before the fallback to a normal load.
 
-```bash
-cd laravel-spa
-composer install
-composer test      # PHPUnit on Orchestra Testbench
-composer verify    # lint + validate without installing anything
-make help          # every shortcut
-```
+## Tests
 
-Package highlights:
-
-- PHP 8.1+ · Laravel 10, 11, 12 · MIT
-- `composer require anascloud/laravel-spa` is the whole install
-- `spa:install` and `spa:doctor` Artisan commands
-- Prefetching, native view transitions, scroll control, CSP nonce support
-- PHPUnit suite, PHPStan and Pint configured
-- GitHub Actions: test matrix (PHP 8.1–8.4 × Laravel 10–12), integrity and style jobs
-- README, CHANGELOG, CONTRIBUTING, SECURITY and LICENSE included
-- `scripts/bootstrap.php` (setup/publish) and `scripts/smoke.php` (end-to-end in a real app)
-
-## The site
-
-Server-rendered Next.js App Router pages with PostgreSQL (Drizzle ORM) backing the
-documentation. Markdown files in `content/docs` are synced into the `doc_pages` table on
-first request; the changelog lives in `content/changelog`.
-
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
-```
-
-Routes: `/`, `/docs`, `/docs/[slug]`, `/changelog`, `/api/health`, `/api/docs`,
-`/api/search`, `/api/subscribe`.
-
-Environment: `DATABASE_URL` (see `.env`).
-
-> After `--promote` the site is moved into `site/`; run it from there
-> (`cd site && npm install && npm run dev`).
+`cd tests/js && npm i && npm test` (jsdom + real jQuery).

@@ -1,0 +1,1 @@
+{ "private": true, "scripts": { "test": "node spa.test.js" }, "devDependencies": { "jsdom": "^26.0.0", "jquery": "^3.7.1" } }
