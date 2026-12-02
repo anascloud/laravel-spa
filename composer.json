@@ -1,5 +1,5 @@
 {
-    "name": "anisur/laravel-spa-engine",
+    "name": "anascloud/laravel-spa-engine",
     "description": "A framework-agnostic Single Page Application (SPA) engine for Laravel with zero configuration.",
     "keywords": ["laravel", "spa", "blade", "ajax", "navigation", "morph"],
     "type": "library",
@@ -9,11 +9,11 @@
         "illuminate/support": "^10.0|^11.0|^12.0"
     },
     "autoload": {
-        "psr-4": { "Anisur\\LaravelSpa\\": "src/" }
+        "psr-4": { "Anascloud\\LaravelSpa\\": "src/" }
     },
     "extra": {
         "laravel": {
-            "providers": ["Anisur\\LaravelSpa\\SpaServiceProvider"]
+            "providers": ["Anascloud\\LaravelSpa\\SpaServiceProvider"]
         }
     },
     "minimum-stability": "stable"
