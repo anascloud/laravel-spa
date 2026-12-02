@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #07070a;
+  --color-ink-2: #0b0b10;
+  --color-panel: #101016;
+  --color-panel-2: #16161e;
+  --color-line: #24242e;
+  --color-line-2: #34343f;
+  --color-cream: #f7f2ea;
+  --color-muted: #a1a1b0;
+  --color-dim: #6d6d7c;
+  --color-ember: #ff4a35;
+  --color-ember-dim: #c03626;
+  --color-amber: #ffb454;
+  --color-mint: #7ee2b8;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(900px 520px at 78% -12%, rgba(255, 74, 53, 0.16), transparent 70%),
+    radial-gradient(700px 460px at 6% 4%, rgba(255, 180, 84, 0.07), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-ember);
+  color: #0a0a0a;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-2);
+  border-radius: 999px;
+  border: 3px solid var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 3px;
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-dim);
+}
+
+.grid-veil {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 78%);
+}
+
+.dot-veil {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.card-hover {
+  transition: border-color 180ms ease, transform 180ms ease, background-color 180ms ease;
+}
+
+.card-hover:hover {
+  border-color: var(--color-line-2);
+  background-color: var(--color-panel-2);
+  transform: translateY(-2px);
+}
+
+/* Markdown / docs prose ------------------------------------------------ */
+
+.prose-spa {
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.prose-spa > * + * {
+  margin-top: 1.15rem;
+}
+
+.prose-spa h1 {
+  color: var(--color-cream);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  margin-bottom: 0.5rem;
+}
+
+.prose-spa h2 {
+  color: var(--color-cream);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.prose-spa h3 {
+  color: var(--color-cream);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 2rem;
+}
+
+.prose-spa a {
+  color: var(--color-amber);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 180, 84, 0.4);
+  text-underline-offset: 3px;
+}
+
+.prose-spa a:hover {
+  color: var(--color-ember);
+}
+
+.prose-spa strong {
+  color: var(--color-cream);
+  font-weight: 600;
+}
+
+.prose-spa ul,
+.prose-spa ol {
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.prose-spa ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.prose-spa ul > li {
+  position: relative;
+  padding-left: 1.3rem;
+}
+
+.prose-spa ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.7rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 2px;
+  background: var(--color-ember);
+}
+
+.prose-spa ol {
+  list-style: decimal;
+}
+
+.prose-spa ol > li::marker {
+  color: var(--color-ember);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose-spa blockquote {
+  border-left: 2px solid var(--color-line-2);
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: var(--color-dim);
+}
+
+.prose-spa hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 2.5rem 0;
+}
+
+.prose-spa :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  color: var(--color-cream);
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-line);
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.35rem;
+  white-space: nowrap;
+}
+
+.prose-spa pre {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: #08080c;
+  padding: 1.1rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: #d9d4cc;
+  tab-size: 4;
+}
+
+.prose-spa pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  white-space: pre;
+  color: inherit;
+  font-size: inherit;
+}
+
+.prose-spa table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  margin-top: 1.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  display: table;
+}
+
+.prose-spa thead {
+  background: var(--color-panel-2);
+}
+
+.prose-spa th {
+  text-align: left;
+  color: var(--color-cream);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.prose-spa td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.prose-spa tr:last-child td {
+  border-bottom: 0;
+}
+
+.prose-spa img {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+}
+
+.prose-spa input[type="checkbox"] {
+  accent-color: var(--color-ember);
+  margin-right: 0.4rem;
+}
+
+.prose-spa li:has(> input[type="checkbox"])::before {
+  display: none;
+}

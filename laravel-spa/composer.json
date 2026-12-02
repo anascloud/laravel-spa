@@ -1,0 +1,69 @@
+{
+    "name": "laravel-spa/core",
+    "description": "The SPA experience for Laravel. Zero-configuration SPA navigation for Blade applications - no React, no Vue, no build step.",
+    "keywords": [
+        "laravel",
+        "spa",
+        "blade",
+        "pjax",
+        "navigation",
+        "htmx-alternative",
+        "view-transitions"
+    ],
+    "homepage": "https://github.com/laravel-spa/core",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Laravel SPA contributors",
+            "homepage": "https://github.com/laravel-spa/core/graphs/contributors"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "illuminate/console": "^10.0 || ^11.0 || ^12.0",
+        "illuminate/contracts": "^10.0 || ^11.0 || ^12.0",
+        "illuminate/http": "^10.0 || ^11.0 || ^12.0",
+        "illuminate/routing": "^10.0 || ^11.0 || ^12.0",
+        "illuminate/support": "^10.0 || ^11.0 || ^12.0",
+        "illuminate/view": "^10.0 || ^11.0 || ^12.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.13",
+        "orchestra/testbench": "^8.0 || ^9.0 || ^10.0",
+        "phpstan/phpstan": "^1.10",
+        "phpunit/phpunit": "^10.5 || ^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LaravelSpa\\Core\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LaravelSpa\\Core\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "LaravelSpa\\Core\\SpaServiceProvider"
+            ],
+            "aliases": {
+                "Spa": "LaravelSpa\\Core\\Facades\\Spa"
+            }
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit",
+        "analyse": "vendor/bin/phpstan analyse",
+        "format": "vendor/bin/pint",
+        "format:test": "vendor/bin/pint --test"
+    },
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
