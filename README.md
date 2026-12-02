@@ -6,9 +6,10 @@ A lightweight, zero-configuration SPA navigation engine for Laravel that transfo
 
 ## Installation
 
-composer require anisur/laravel-spa-engine
+1. composer require anisur/laravel-spa-engine
+2. php artisan vendor:publish --tag=spa-assets
 
-That's it: no publish step, no config, no layout changes. Requires PHP 8.1+ and Laravel 10, 11 or 12.
+That's it: no config, no layout changes. Requires PHP 8.1+ and Laravel 10, 11 or 12.
 
 ## Usage
 
