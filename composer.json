@@ -1,5 +1,5 @@
 {
-    "name": "anascloud/laravel-spa-engine",
+    "name": "anascloud/laravel-spa",
     "description": "A framework-agnostic Single Page Application (SPA) engine for Laravel with zero configuration.",
     "keywords": ["laravel", "spa", "blade", "ajax", "navigation", "morph"],
     "type": "library",

@@ -6,7 +6,7 @@ A lightweight, zero-configuration SPA navigation engine for Laravel that transfo
 
 ## Installation
 
-1. composer require anascloud/laravel-spa-engine
+1. composer require anascloud/laravel-spa
 2. php artisan vendor:publish --tag=spa-assets
 
 That's it: no config, no layout changes. Requires PHP 8.1+ and Laravel 10, 11 or 12.
