@@ -1,6 +1,6 @@
 <?php
 
-namespace Anisur\LaravelSpa;
+namespace Anascloud\LaravelSpa;
 
 class Spa
 {

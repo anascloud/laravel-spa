@@ -1,8 +1,8 @@
 <?php
 
-namespace Anisur\LaravelSpa\Http\Middleware;
+namespace Anascloud\LaravelSpa\Http\Middleware;
 
-use Anisur\LaravelSpa\Spa;
+use Anascloud\LaravelSpa\Spa;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;

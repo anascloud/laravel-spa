@@ -1,6 +1,6 @@
 <?php
 
-namespace Anisur\LaravelSpa\Http\Controllers;
+namespace Anascloud\LaravelSpa\Http\Controllers;
 
 class SpaAssetController
 {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Anisur\LaravelSpa;
+namespace Anascloud\LaravelSpa;
 
-use Anisur\LaravelSpa\Http\Middleware\InjectSpa;
+use Anascloud\LaravelSpa\Http\Middleware\InjectSpa;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
@@ -48,6 +48,6 @@ class SpaServiceProvider extends ServiceProvider
         });
 
         // Optional manual placement: @spaScripts
-        Blade::directive('spaScripts', fn () => '<?php echo \Anisur\LaravelSpa\Spa::tag(); ?>');
+        Blade::directive('spaScripts', fn () => '<?php echo \Anascloud\LaravelSpa\Spa::tag(); ?>');
     }
 }
